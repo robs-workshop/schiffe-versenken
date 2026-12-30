@@ -70,6 +70,9 @@ button.go{background:var(--foam);color:#062f3a;width:100%;min-height:56px;font-s
 <fieldset><legend>Flotte</legend>
 <label><input type="radio" name="fleet" id="small" checked><span><b>Klein</b>Schiffe mit 4, 3, 2 und 1 Feld</span></label>
 <label><input type="radio" name="fleet" id="big"><span><b>Groß</b>Schiffe mit 5, 4, 3 und 2 Feldern</span></label></fieldset>
+<fieldset><legend>Wechsel nach einem Fehlschuss</legend>
+<label><input type="radio" name="auto" id="manual" checked><span><b>Per Tipp</b>Weiter mit dem Knopf unten</span></label>
+<label><input type="radio" name="auto" id="auto"><span><b>Automatisch</b>Weiter nach 1,5 Sekunden</span></label></fieldset>
 <button class="go" id="begin">Los geht’s</button>
 </main>
 
@@ -154,7 +157,7 @@ const pos=i=>'ABCDEFGHIJ'[i%10]+((i/10|0)+1);
 const around=i=>{const o=[];for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const c=i%10+x,r=(i/10|0)+y;if(c>=0&&c<10&&r>=0&&r<10)o.push(r*10+c)}return o};
 const newP=name=>({name,ships:[],shots:[],inc:[],fired:0});   // shots: Schüsse, die auf dieses Feld gingen
 const COL=['var(--red)','var(--yel)','#8fdcff','#e3b3ff'];
-let S={screen:'start',stage:'setup',cur:0,tgt:1,first:0,p:[],names:[],missed:false,big:false,random:false,cpu:''};   // cpu: '', 'easy' oder 'hard'; der Computer ist dann Spieler 2
+let S={screen:'start',stage:'setup',cur:0,tgt:1,first:0,p:[],names:[],missed:false,big:false,random:false,cpu:'',auto:false};   // cpu: '', 'easy' oder 'hard'; der Computer ist dann Spieler 2
 let sel=4,vert=false,aim=null,note='',fresh=-1,quitArm=false;
 
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -191,7 +194,8 @@ function show(){
   document.documentElement.style.setProperty('--me',COL[S.cur]);
   ({start(){},pass:drawPass,setup:drawSetup,play:drawPlay,cpu:drawCpu,end:drawEnd})[S.screen]();
 }
-function go(screen){S.screen=screen;aim=null;note='';fresh=-1;quitArm=false;save();show();scrollTo(0,0)}
+let timer;
+function go(screen){clearTimeout(timer);S.screen=screen;aim=null;note='';fresh=-1;quitArm=false;save();show();scrollTo(0,0)}
 function pass(){go(S.cpu?S.cur?'cpu':S.stage:S.stage==='setup'?'pass':'play')}   // schwarzer Bildschirm nur beim Aufstellen; beim Schießen ist nichts geheim
 
 function drawPass(){
@@ -295,14 +299,13 @@ function cpuAim(){
   }
   return o[Math.random()*o.length|0];
 }
-let timer;
 function drawCpu(){
   const F=foe();$('cpuTarget').textContent='schießt auf deine Flotte';
   $('cpuMsg').textContent=note||(S.missed?'Der Computer hat danebengeschossen.':'Der Computer zielt …');
   board($('cpuBoard'),i=>{const s=F.ships.find(s=>s.includes(i)),x=F.shots.includes(i),n=i===fresh?' new':'';
     return[(s?x?sunk(s,F.shots)?'sunk '+shape(s,i):'hit':'ship '+shape(s,i):x?'water':'')+n,'']},false);
   $('cpuGo').disabled=!S.missed;$('cpuGo').textContent=S.missed?'Du bist dran':'Computer schießt …';
-  clearTimeout(timer);if(!S.missed)timer=setTimeout(cpuStep,!note?600:note.includes('versenkt')?2300:1300);
+  clearTimeout(timer);if(S.missed&&S.auto)timer=setTimeout(endTurn,1500);if(!S.missed)timer=setTimeout(cpuStep,!note?600:note.includes('versenkt')?2300:1300);
 }
 function cpuStep(){
   if(S.screen!=='cpu'||S.missed)return;
@@ -321,19 +324,19 @@ function fire(){
     pickTarget();fresh=-1;note=`${F.name} ist raus! Du darfst noch mal, jetzt auf ${foe().name}.`;
   }
   save();drawPlay();
-  // Daneben: nach 0,9 s wechselt das Bild, 0,6 s später schießt der Computer von selbst.
-  if(S.cpu&&S.missed){clearTimeout(timer);timer=setTimeout(()=>{if(S.screen==='play'&&S.missed)endTurn()},900)}
+  // Daneben: gegen den Computer wechselt das Bild nach 0,9 s, sonst mit der Einstellung „Automatisch“ nach 1,5 s.
+  if(S.missed&&(S.cpu||S.auto)){clearTimeout(timer);timer=setTimeout(()=>{if(S.screen==='play'&&S.missed)endTurn()},S.cpu?900:1500)}
 }
 function endTurn(){me().inc=[];S.cur=nextAlive(S.cur);S.missed=false;pickTarget();pass()}
 
 const count=()=>+document.querySelector('[name=n]:checked').value;
 function drawStart(){const n=count();for(let k=0;k<4;k++)$('n'+k).parentElement.hidden=k>=n;$('modes').hidden=n<3;$('levels').hidden=n>1}
 for(const e of document.querySelectorAll('[name=n]'))e.onchange=drawStart;
-function fillStart(){S.names.forEach((v,k)=>$('n'+k).value=v);if(S.p.length)$('p'+(S.cpu?1:S.p.length)).checked=true;$(S.cpu==='hard'?'hard':'easy').checked=true;$(S.big?'big':'small').checked=true;$(S.random?'random':'circle').checked=true;drawStart()}
+function fillStart(){S.names.forEach((v,k)=>$('n'+k).value=v);if(S.p.length)$('p'+(S.cpu?1:S.p.length)).checked=true;$(S.cpu==='hard'?'hard':'easy').checked=true;$(S.big?'big':'small').checked=true;$(S.random?'random':'circle').checked=true;$(S.auto?'auto':'manual').checked=true;drawStart()}
 $('begin').onclick=()=>{
   S.names=[0,1,2,3].map(k=>$('n'+k).value.trim());const used=[PC];
   S.p=S.names.slice(0,count()).map((v,k)=>{v=v||'Spieler '+(k+1);while(used.includes(v))v+=' '+(k+1);used.push(v);return newP(v)});
-  S.big=$('big').checked;S.random=$('random').checked&&S.p.length>2;
+  S.big=$('big').checked;S.auto=$('auto').checked;S.random=$('random').checked&&S.p.length>2;
   S.cpu=S.p.length>1?'':$('hard').checked?'hard':'easy';if(S.cpu)S.p.push(newP(PC));begin(0)};
 $('ready').onclick=()=>go(S.stage);
 $('turn').onclick=()=>{vert=!vert;note='';drawSetup()};
