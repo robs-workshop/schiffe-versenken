@@ -80,12 +80,14 @@ button.go{background:var(--foam);color:#062f3a;width:100%;min-height:56px;font-s
 body.night{background:#04080a}
 #pass{justify-content:center;text-align:center;gap:22px}
 #pass h1{font-size:46px;color:var(--me)}
+#pass .quit{background:#1d3038;align-self:center}
 #pass svg{width:170px;margin:0 auto}
 </style>
 <main id="pass" hidden>
 <svg viewBox="0 0 170 110" aria-hidden="true"><path fill="#1d3038" d="M74 92V30q0-14 14-14h30v22H98v54z"/><path fill="#2c4650" d="M74 92V30q0-14 14-14h4v76z"/><path fill="var(--me)" d="M112 14h10v26h-10z"/><path fill="none" stroke="#2c4650" stroke-width="5" stroke-linecap="round" d="M8 94q12-9 25 0t26 0 26 0 26 0 26 0 25 0"/></svg>
 <p id="passTop"></p><h1 id="passName"></h1><p id="passWhat"></p>
 <button class="go" id="ready"></button>
+<button class="quit">Beenden</button>
 </main>
 
 <style>
@@ -114,19 +116,19 @@ header h2{display:inline-block;color:#fff;border-bottom:5px solid var(--me);padd
 .fleet>*{background:var(--deep);border-radius:8px;padding:8px 4px;font:600 13px/1.25 Saira,sans-serif;text-align:center;min-height:56px;color:var(--foam)}
 .fleet span{display:flex;justify-content:center;gap:2px;margin-bottom:5px}.fleet u{width:11px;height:11px;border-radius:3px;background:currentColor}
 .fleet .on{background:var(--yel);color:#062f3a}.fleet .out{opacity:.45}
-.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.row button{padding:10px 4px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.row button{padding:10px 4px}
 .key{display:flex;gap:16px;justify-content:center;font-size:14px}.key span{display:flex;gap:6px;align-items:center}.key .board{display:block;width:20px;min-width:20px;margin:0}
 </style>
 <main id="setup" hidden>
-<header><h2 id="setName"></h2><button id="turn">Drehen: quer</button></header>
+<header><h2 id="setName"></h2><button class="quit">Beenden</button></header>
 <p class="msg" id="setMsg" role="status"></p>
 <div class="board" id="setBoard"></div>
 <div class="fleet" id="tray"></div>
-<div class="row"><button id="rand">Zufällig</button><button id="clear">Leeren</button><button id="ok" style="background:var(--foam);color:#062f3a">Fertig</button></div>
+<div class="row"><button id="turn">Drehen: quer</button><button id="rand">Zufällig</button><button id="clear">Leeren</button><button id="ok" style="background:var(--foam);color:#062f3a">Fertig</button></div>
 </main>
 
 <main id="play" hidden>
-<header><div><h2 id="playName"></h2><p id="target"></p></div><div class="tools"><button class="snd" aria-label="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="quit">Beenden</button></div></header>
+<header><div><h2 id="playName"></h2><p id="target"></p></div><div class="tools"><button class="snd" aria-label="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button><button class="quit">Beenden</button></div></header>
 <p class="msg" id="playMsg" role="status"></p>
 <div class="board" id="playBoard"></div>
 <div class="key"><span><span class="board"><b class="water"></b></span>Wasser</span><span><span class="board"><b class="hit"></b></span>Treffer</span><span><span class="board"><b class="sunk"></b></span>Versenkt</span></div>
@@ -186,10 +188,12 @@ function board(el,cell,tap){
   const f=el.contains(document.activeElement)&&document.activeElement.dataset.i;
   el.innerHTML=h; if(f)el.querySelector(`[data-i="${f}"]`)?.focus({preventScroll:true});
 }
+function drawQuit(){for(const b of document.querySelectorAll('.quit'))b.textContent=quitArm?'Wirklich?':'Beenden'}
 const icon=l=>`<span>${'<u></u>'.repeat(l)}</span>`;
 
 function show(){
   for(const s of['start','pass','setup','play','cpu','end'])$(s).hidden=s!==S.screen;
+  drawQuit();
   document.body.classList.toggle('night',S.screen==='pass');
   document.documentElement.style.setProperty('--me',COL[S.cur]);
   ({start(){},pass:drawPass,setup:drawSetup,play:drawPlay,cpu:drawCpu,end:drawEnd})[S.screen]();
@@ -215,7 +219,7 @@ function drawSetup(){
 }
 function drawPlay(){
   const F=foe(),shots=F.shots,aw=autoWater(F.ships,shots);
-  $('playName').textContent=me().name;$('quit').textContent=quitArm?'Wirklich?':'Beenden';
+  $('playName').textContent=me().name;drawQuit();
   $('target').textContent=`Ziel: ${F.name}`;$('target').style.color=COL[S.tgt];
   $('playMsg').textContent=note||(me().inc.length?report()+'.':`${S.cpu?'':me().name+' ist dran. '}Wo liegen die Schiffe ${von(F)}?`);
   board($('playBoard'),i=>{const s=F.ships.find(s=>s.includes(i)),n=i===fresh?' new':'';
@@ -353,7 +357,8 @@ $('ok').onclick=()=>{if(me().ships.length<10)return;
 $('playBoard').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const i=+b.dataset.i;quitArm=false;if(aim===i)return fire();aim=i;note='';fresh=-1;drawPlay()};
 $('cpuGo').onclick=()=>{if(S.missed)endTurn()};
 $('fire').onclick=()=>S.missed?endTurn():fire();
-$('quit').onclick=()=>{if(quitArm)return toStart();quitArm=true;drawPlay();setTimeout(()=>{quitArm=false;if(S.screen==='play')$('quit').textContent='Beenden'},3000)};
+let armTimer;
+for(const b of document.querySelectorAll('.quit'))b.onclick=()=>{if(quitArm)return toStart();quitArm=true;drawQuit();clearTimeout(armTimer);armTimer=setTimeout(()=>{quitArm=false;drawQuit()},3000)};
 $('again').onclick=()=>begin((S.first+1)%S.p.length);
 function toStart(){fillStart();go('start')}
 $('home').onclick=toStart;
