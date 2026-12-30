@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Schiffe versenken</title>
+<meta name="claude:search" content="Schiffe versenken (Battleship) allein gegen den Computer (leicht oder schwer) oder für zwei bis vier Spieler an einem Handy, mit Geräuschen zum Ausschalten. Alle stellen nacheinander verdeckt ihre Flotte auf einem Feld von 10 mal 10 auf und schießen dann reihum, im Kreis oder auf ein ausgelostes Ziel; dazwischen verdeckt ein schwarzer Bildschirm das Spiel beim Weitergeben. Meerblaues Spielfeld, rote Treffer, Schablonenschrift.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Saira:wght@400;600;700&display=swap">
+<style>
+:root{--sea:#0a5566;--deep:#073f4d;--foam:#e3f5f0;--red:#e8432e;--yel:#ffc233;--me:var(--red)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--foam);color-scheme:dark;font:16px/1.4 Saira,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-x:clip}
+main{min-height:100%;max-width:560px;margin:auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:12px}
+main[hidden],[hidden]{display:none!important}
+h1,h2{font:400 34px/1.05 "Saira Stencil One",Saira,sans-serif;margin:0;overflow-wrap:anywhere}
+h2{font-size:26px}p{margin:0}
+button,input{font:600 17px/1.2 Saira,system-ui,sans-serif;min-height:48px;border-radius:8px}
+button{border:0;padding:10px 16px;background:var(--deep);color:var(--foam);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--foam);color:#062f3a;width:100%;min-height:56px;font-size:19px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#start{padding-top:0;position:relative}
+.snd{width:48px;padding:10px;flex:none}.snd svg{display:block;width:28px;height:28px;margin:0}
+.snd path[class]{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.snd .off,.mute .snd .on{display:none}.mute .snd .off{display:block}
+#start .snd{position:absolute;top:12px;right:16px}#start .snd svg{width:28px;height:28px;min-height:0;margin:0}
+.tools{display:flex;gap:8px;flex:none}
+#start svg{display:block;width:100vw;margin-inline:calc(50% - 50vw);height:26vh;min-height:150px}
+#start label{display:grid;gap:4px;font-weight:600}
+#start input{width:100%;border:0;border-left:0;background:var(--foam);color:#062f3a;padding:10px 14px;-webkit-user-select:text;user-select:text}
+#start fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#start legend{font-weight:600;padding:0 0 4px}
+#start .three{grid-template-columns:repeat(4,minmax(0,1fr))}#start .three span{text-align:center;padding:12px}
+#start fieldset label{position:relative;display:block;font-weight:400;font-size:14px;line-height:1.25}
+#start fieldset input{position:absolute;inset:0;height:100%;opacity:0;margin:0;cursor:pointer}
+#start fieldset span{display:block;height:100%;background:var(--deep);border-radius:8px;padding:9px 12px}
+#start fieldset b{display:block;font-size:17px}
+#start :checked+span{background:var(--yel);color:#062f3a}#start :focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+</style>
+<main id="start">
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f3a45c"/><stop offset="1" stop-color="#ffd98f"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a93a0"/><stop offset="1" stop-color="#0a5566"/></linearGradient></defs>
+<path fill="url(#sky)" d="M-400-300h1200v600H-400z"/><circle cx="292" cy="112" r="44" fill="#fff0c4"/>
+<path fill="#e58d55" d="M-400 200V178Q-300 150-200 172T0 168 90 180 200 200z"/>
+<path fill="#5aa9a8" d="M-400 194h1200v110H-400z"/>
+<g><path fill="#16343f" d="M44 190h306l-34 52H78z"/><path fill="#e8432e" d="M64 224h264l-12 18H78z"/><path fill="#0d232b" d="M200 190h150l-34 52H200z" opacity=".35"/>
+<path fill="#486a75" d="M136 190v-28h118v28zM160 162v-30h62v30z"/><path fill="#6f939c" d="M136 190v-28h40v28zM160 162v-30h24v30z"/>
+<path fill="#ffe7a8" d="M190 140h8v9h-8zM204 140h8v9h-8zM190 170h9v9h-9zM208 170h9v9h-9zM226 170h9v9h-9z"/>
+<path fill="#16343f" d="M182 132V84h5v48zM170 98h30v4h-30zM226 162v-22h18v22z"/><path fill="#e8432e" d="M187 84l30 8-30 9z"/>
+<path fill="#2a4b56" d="M266 190v-14q14-10 28 0v14zM286 176l46-16 2 6-44 17zM94 190v-14q14-10 28 0v14zM102 177l-44-15-2 6 42 16z"/></g>
+<path fill="url(#w)" d="M-400 236q25-12 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V302H-400z"/>
+<path fill="none" stroke="#e3f5f0" stroke-width="3" stroke-linecap="round" opacity=".7" d="M30 262q12-6 24 0t24 0M230 268q12-6 24 0t24 0M130 282q12-6 24 0t24 0"/>
+</svg>
+<button class="snd" aria-label="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+<h1>Schiffe versenken</h1>
+<p>Allein gegen den Computer oder zu mehreren an einem Handy. Wer trifft, darf noch mal.</p>
+<fieldset class="three"><legend>Wie viele spielen?</legend>
+<label><input type="radio" name="n" id="p1" value="1"><span><b>1</b></span></label><label><input type="radio" name="n" id="p2" value="2" checked><span><b>2</b></span></label><label><input type="radio" name="n" id="p3" value="3"><span><b>3</b></span></label><label><input type="radio" name="n" id="p4" value="4"><span><b>4</b></span></label></fieldset>
+<div class="names"><label>Spieler 1<input id="n0" maxlength="14" autocomplete="off" placeholder="Name"></label><label>Spieler 2<input id="n1" maxlength="14" autocomplete="off" placeholder="Name"></label><label hidden>Spieler 3<input id="n2" maxlength="14" autocomplete="off" placeholder="Name"></label><label hidden>Spieler 4<input id="n3" maxlength="14" autocomplete="off" placeholder="Name"></label></div>
+<fieldset id="levels" hidden><legend>Wie gut spielt der Computer?</legend>
+<label><input type="radio" name="level" id="easy" checked><span><b>Leicht</b>Schießt einfach zufällig</span></label>
+<label><input type="radio" name="level" id="hard"><span><b>Schwer</b>Sucht nach Treffern gezielt weiter</span></label></fieldset>
+<fieldset id="modes" hidden><legend>Wer wird beschossen?</legend>
+<label><input type="radio" name="mode" id="circle" checked><span><b>Im Kreis</b>1 auf 2, 2 auf 3, der Letzte auf 1</span></label>
+<label><input type="radio" name="mode" id="random"><span><b>Zufall</b>Das Ziel wird jede Runde ausgelost</span></label></fieldset>
+<fieldset><legend>Flotte</legend>
+<label><input type="radio" name="fleet" id="small" checked><span><b>Klein</b>Schiffe mit 4, 3, 2 und 1 Feld</span></label>
+<label><input type="radio" name="fleet" id="big"><span><b>Groß</b>Schiffe mit 5, 4, 3 und 2 Feldern</span></label></fieldset>
+<button class="go" id="begin">Los geht’s</button>
+</main>
+
+<style>
+body.night{background:#04080a}
+#pass{justify-content:center;text-align:center;gap:22px}
+#pass h1{font-size:46px;color:var(--me)}
+#pass svg{width:170px;margin:0 auto}
+</style>
+<main id="pass" hidden>
+<svg viewBox="0 0 170 110" aria-hidden="true"><path fill="#1d3038" d="M74 92V30q0-14 14-14h30v22H98v54z"/><path fill="#2c4650" d="M74 92V30q0-14 14-14h4v76z"/><path fill="var(--me)" d="M112 14h10v26h-10z"/><path fill="none" stroke="#2c4650" stroke-width="5" stroke-linecap="round" d="M8 94q12-9 25 0t26 0 26 0 26 0 26 0 25 0"/></svg>
+<p id="passTop"></p><h1 id="passName"></h1><p id="passWhat"></p>
+<button class="go" id="ready"></button>
+</main>
+
+<style>
+#boards{display:grid;gap:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#target{font-weight:700;font-size:18px;margin-top:4px}
+header h2{display:inline-block;color:#fff;border-bottom:5px solid var(--me);padding-bottom:3px}
+.msg{min-height:46px;display:flex;align-items:center;font-size:17px;font-weight:600}
+.board{display:grid;grid-template-columns:18px repeat(10,minmax(0,1fr));gap:2px;width:min(100%,calc(100dvh - 352px));min-width:min(100%,300px);margin:0 auto}
+.board i{font:600 13px/1 Saira,sans-serif;display:grid;place-items:center;height:18px}
+.board i.r{height:auto}
+.board button,.board b{display:block;aspect-ratio:1;min-height:0;width:100%;padding:0;border-radius:3px;background:#2a93a0;position:relative;opacity:1;overflow:hidden}
+.board .no{background:#1c7280}
+.board .ship{background:#d5dfe0;box-shadow:inset 0 -5px 0 #93a8ad}
+.board .water{background:#0e6577}.board .water::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#bfe6e2}
+.board .auto::after{inset:42%;opacity:.6}
+.board .hit{background:var(--red);box-shadow:none}
+.board .sunk{background:#1b1212;box-shadow:none}
+.board .hit::before,.board .hit::after,.board .sunk::before,.board .sunk::after{content:"";position:absolute;left:18%;right:18%;top:44%;height:12%;background:#fff;transform:rotate(45deg)}
+.board .hit::after,.board .sunk::after{transform:rotate(-45deg)}
+.board .sunk::before,.board .sunk::after{background:var(--red)}
+.board .aim{background:var(--yel);box-shadow:inset 0 0 0 3px #062f3a}
+.board .hA{border-radius:45% 3px 3px 45%}.board .hZ{border-radius:3px 45% 45% 3px}.board .vA{border-radius:45% 45% 3px 3px}.board .vZ{border-radius:3px 3px 45% 45%}.board .one{border-radius:45%}
+.board .new{animation:pop .3s}@keyframes pop{from{transform:scale(1.7)}}
+.fleet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fleet>*{background:var(--deep);border-radius:8px;padding:8px 4px;font:600 13px/1.25 Saira,sans-serif;text-align:center;min-height:56px;color:var(--foam)}
+.fleet span{display:flex;justify-content:center;gap:2px;margin-bottom:5px}.fleet u{width:11px;height:11px;border-radius:3px;background:currentColor}
+.fleet .on{background:var(--yel);color:#062f3a}.fleet .out{opacity:.45}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.row button{padding:10px 4px}
+.key{display:flex;gap:16px;justify-content:center;font-size:14px}.key span{display:flex;gap:6px;align-items:center}.key .board{display:block;width:20px;min-width:20px;margin:0}
+</style>
+<main id="setup" hidden>
+<header><h2 id="setName"></h2><button id="turn">Drehen: quer</button></header>
+<p class="msg" id="setMsg" role="status"></p>
+<div class="board" id="setBoard"></div>
+<div class="fleet" id="tray"></div>
+<div class="row"><button id="rand">Zufällig</button><button id="clear">Leeren</button><button id="ok" style="background:var(--foam);color:#062f3a">Fertig</button></div>
+</main>
+
+<main id="play" hidden>
+<header><div><h2 id="playName"></h2><p id="target"></p></div><div class="tools"><button class="snd" aria-label="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="quit">Beenden</button></div></header>
+<p class="msg" id="playMsg" role="status"></p>
+<div class="board" id="playBoard"></div>
+<div class="key"><span><span class="board"><b class="water"></b></span>Wasser</span><span><span class="board"><b class="hit"></b></span>Treffer</span><span><span class="board"><b class="sunk"></b></span>Versenkt</span></div>
+<div class="fleet" id="left"></div>
+<button class="go" id="fire"></button>
+</main>
+
+<main id="cpu" hidden>
+<header><div><h2>Computer</h2><p id="cpuTarget"></p></div><button class="snd" aria-label="Ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path class="on" d="M16 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button></header>
+<p class="msg" id="cpuMsg" role="status"></p>
+<div class="board" id="cpuBoard"></div>
+<div class="key"><span><span class="board"><b class="water"></b></span>Wasser</span><span><span class="board"><b class="hit"></b></span>Treffer</span><span><span class="board"><b class="sunk"></b></span>Versenkt</span></div>
+<button class="go" id="cpuGo"></button>
+</main>
+
+<main id="end" hidden>
+<h1 id="winner"></h1><p id="winText"></p>
+<div id="boards"></div>
+<button class="go" id="again">Noch eine Runde</button><button id="home">Zum Start</button>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='schiffe-v1';
+const fleetOf=big=>['Schlachtschiff','Kreuzer','Zerstörer','U-Boot'].map((t,k)=>[4-k+(big?1:0),k+1,t]);
+let FLEET=fleetOf(false);
+const pos=i=>'ABCDEFGHIJ'[i%10]+((i/10|0)+1);
+const around=i=>{const o=[];for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const c=i%10+x,r=(i/10|0)+y;if(c>=0&&c<10&&r>=0&&r<10)o.push(r*10+c)}return o};
+const newP=name=>({name,ships:[],shots:[],inc:[],fired:0});   // shots: Schüsse, die auf dieses Feld gingen
+const COL=['var(--red)','var(--yel)','#8fdcff','#e3b3ff'];
+let S={screen:'start',stage:'setup',cur:0,tgt:1,first:0,p:[],names:[],missed:false,big:false,random:false,cpu:''};   // cpu: '', 'easy' oder 'hard'; der Computer ist dann Spieler 2
+let sel=4,vert=false,aim=null,note='',fresh=-1,quitArm=false;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const PC='Computer', von=p=>p.name===PC?'vom Computer':'von '+p.name;
+const me=()=>S.p[S.cur], foe=()=>S.p[S.tgt];
+const leftOf=(ships,l)=>FLEET.find(f=>f[0]===l)[1]-ships.filter(s=>s.length===l).length;
+const blocked=ships=>new Set(ships.flat().flatMap(around));
+const sunk=(s,shots)=>s.every(c=>shots.includes(c));
+const autoWater=(ships,shots)=>new Set(ships.filter(s=>sunk(s,shots)).flat().flatMap(around).filter(c=>!shots.includes(c)));
+
+const alive=k=>!S.p[k].ships.every(s=>sunk(s,S.p[k].shots));
+function nextAlive(k){do k=(k+1)%S.p.length;while(!alive(k));return k}
+function pickTarget(){const o=S.p.map((_,k)=>k).filter(k=>k!==S.cur&&alive(k));S.tgt=S.random?o[Math.random()*o.length|0]:nextAlive(S.cur)}
+function report(){const g=new Map();for(const x of me().inc)g.set(x[0],[...(g.get(x[0])||[]),x]);
+  return[...g].map(([n,l])=>{if(me().inc.length<4)return n+' schoss auf dich: '+l.map(x=>x[1]+' '+x[2]).join(', ');
+    const c=w=>l.filter(x=>x[2]===w).length,h=c('Treffer')+c('versenkt'),v=c('versenkt');return`${n} auf dich: ${h}× getroffen${v?`, ${v} versenkt`:''}`}).join('. ')}
+
+function span(i,l,v){let c=i%10,r=i/10|0;if(v)r=Math.min(r,10-l);else c=Math.min(c,10-l);return Array.from({length:l},(_,k)=>v?(r+k)*10+c:r*10+c+k)}
+function randomFleet(){for(;;){const out=[];let ok=true;for(const [l,n] of FLEET)for(let k=0;k<n&&ok;k++){const b=blocked(out),opts=[];for(let i=0;i<100;i++)for(const v of[false,true]){const c=span(i,l,v);if(c[0]===i&&!c.some(x=>b.has(x)))opts.push(c)}if(opts.length)out.push(opts[Math.random()*opts.length|0]);else ok=false}if(ok)return out}}
+function shape(s,i){if(s.length===1)return'one';const h=s[1]-s[0]===1?'h':'v';return i===s[0]?h+'A':i===s[s.length-1]?h+'Z':''}
+
+function board(el,cell,tap){
+  let h='<i></i>'+[...'ABCDEFGHIJ'].map(c=>`<i>${c}</i>`).join('');
+  for(let i=0;i<100;i++){if(i%10===0)h+=`<i class="r">${i/10+1}</i>`;const [cls,txt,off]=cell(i);
+    h+=tap?`<button data-i="${i}" class="${cls}" aria-label="${pos(i)} ${txt}"${off?' disabled':''}></button>`:`<b class="${cls}"></b>`}
+  const f=el.contains(document.activeElement)&&document.activeElement.dataset.i;
+  el.innerHTML=h; if(f)el.querySelector(`[data-i="${f}"]`)?.focus({preventScroll:true});
+}
+const icon=l=>`<span>${'<u></u>'.repeat(l)}</span>`;
+
+function show(){
+  for(const s of['start','pass','setup','play','cpu','end'])$(s).hidden=s!==S.screen;
+  document.body.classList.toggle('night',S.screen==='pass');
+  document.documentElement.style.setProperty('--me',COL[S.cur]);
+  ({start(){},pass:drawPass,setup:drawSetup,play:drawPlay,cpu:drawCpu,end:drawEnd})[S.screen]();
+}
+function go(screen){S.screen=screen;aim=null;note='';fresh=-1;quitArm=false;save();show();scrollTo(0,0)}
+function pass(){go(!S.cpu?'pass':S.cur?'cpu':S.stage)}   // gegen den Computer wird nicht weitergegeben
+
+function drawPass(){
+  $('passTop').textContent='Gib das Handy an';$('passName').textContent=me().name;
+  $('passWhat').textContent=S.stage==='setup'?'Stell deine Flotte auf. Nicht rüberlunsen!':'Du bist dran mit Schießen.';
+  $('ready').textContent=`Ich bin ${me().name}`;
+}
+function drawSetup(){
+  const P=me(),b=blocked(P.ships);
+  if(!leftOf(P.ships,sel))sel=FLEET.find(f=>leftOf(P.ships,f[0]))?.[0]??sel;
+  const all=P.ships.length===10;
+  $('setName').textContent=P.name;$('turn').textContent='Drehen: '+(vert?'hoch':'quer');
+  $('setMsg').textContent=note||(all?'Alles aufgestellt. Tippe auf ein Schiff, um es zu versetzen.':'Tippe ins Feld, um das gelbe Schiff zu setzen. Schiffe dürfen sich nicht berühren.');
+  board($('setBoard'),i=>{const s=P.ships.find(s=>s.includes(i));return s?['ship '+shape(s,i),'Schiff']:b.has(i)?['no','gesperrt']:['','frei']},true);
+  $('tray').innerHTML=FLEET.map(([l,n,t])=>{const k=leftOf(P.ships,l);return`<button data-l="${l}" class="${l===sel&&k?'on':''}"${k?'':' disabled'}>${icon(l)}${k} × ${t.replace("tsch","t&shy;sch")}</button>`}).join('');
+  $('ok').disabled=!all;
+}
+function drawPlay(){
+  const F=foe(),shots=F.shots,aw=autoWater(F.ships,shots);
+  $('playName').textContent=me().name;$('quit').textContent=quitArm?'Wirklich?':'Beenden';
+  $('target').textContent=`Ziel: ${F.name}`;$('target').style.color=COL[S.tgt];
+  $('playMsg').textContent=note||(me().inc.length?report()+'.':`Wo liegen die Schiffe ${von(F)}?`);
+  board($('playBoard'),i=>{const s=F.ships.find(s=>s.includes(i)),n=i===fresh?' new':'';
+    if(shots.includes(i))return s?sunk(s,shots)?['sunk '+shape(s,i)+n,'versenkt',1]:['hit'+n,'Treffer',1]:['water'+n,'Wasser',1];
+    if(aw.has(i))return['water auto','Wasser',1];
+    return[i===aim?'aim':'','unbekannt',S.missed]},true);
+  $('left').innerHTML=FLEET.map(([l,n,t])=>{const k=F.ships.filter(s=>s.length===l&&!sunk(s,shots)).length;return`<div class="${k?'':'out'}">${icon(l)}${k} × ${t.replace("tsch","t&shy;sch")}</div>`}).join('');
+  $('fire').textContent=S.missed?S.cpu?'Computer ist dran …':`Weitergeben an ${S.p[nextAlive(S.cur)].name}`:aim===null?'Feld antippen zum Zielen':`Feuer auf ${pos(aim)}`;
+  $('fire').disabled=S.missed?!!S.cpu:aim===null;
+}
+function drawEnd(){
+  $('winner').textContent=`${me().name===PC?'Der Computer':me().name} gewinnt!`;
+  $('winText').textContent=(S.p.length>2?'Alle anderen Flotten sind versenkt':'Die ganze gegnerische Flotte ist versenkt')+`, mit ${me().fired} eigenen Schüssen.`;
+  $('boards').innerHTML=S.p.map(()=>'<h2></h2><div class="board"></div>').join('');
+  const h=$('boards').querySelectorAll('h2'),b=$('boards').querySelectorAll('.board');
+  S.p.forEach((p,k)=>{h[k].textContent='Flotte '+von(p);
+    board(b[k],i=>{const s=p.ships.find(s=>s.includes(i)),x=p.shots.includes(i);return[s?x?sunk(s,p.shots)?'sunk '+shape(s,i):'hit':'ship '+shape(s,i):x?'water':'','']},false)});
+}
+
+function begin(first){S.p=S.p.map(p=>newP(p.name));S.first=first;S.cur=S.cpu?0:first;S.missed=false;S.stage='setup';FLEET=fleetOf(S.big);sel=FLEET[0][0];vert=false;pass()}
+// Geräusche entstehen im Browser, ohne Tondateien.
+let ac,mute=false;try{mute=localStorage.getItem('schiffe-ton')==='aus'}catch(e){}
+function noise(ac,out,t,len,type,f0,f1,vol,q=1,att=.005){
+  const n=ac.sampleRate*len|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type=type;f.Q.value=q;
+  f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  s.connect(f).connect(g).connect(out);s.start(t);
+}
+function tone(ac,out,t,len,type,f0,f1,vol){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(out);o.start(t);o.stop(t+len);
+}
+function bubbles(ac,out,t,n,gap){for(let k=0;k<n;k++){const f=350+Math.random()*450;tone(ac,out,t+k*gap+Math.random()*.03,.09,'sine',f,f*1.8,.16)}}
+function boom(ac,out,t,v){noise(ac,out,t,.9,'lowpass',2600,120,v);noise(ac,out,t,.12,'highpass',1200,900,v*.4);tone(ac,out,t,.5,'triangle',190,45,v)}
+function brass(ac,out,t,len,f,v){   // Blechbläser: zwei leicht verstimmte Sägezähne, deren Filter beim Anblasen aufgeht
+  const p=ac.createBiquadFilter(),g=ac.createGain();p.type='lowpass';
+  p.frequency.setValueAtTime(f*1.5,t);p.frequency.linearRampToValueAtTime(f*6,t+.05);p.frequency.linearRampToValueAtTime(f*3.5,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.025);g.gain.setValueAtTime(v,t+len*.7);g.gain.linearRampToValueAtTime(.0001,t+len);
+  for(const d of[-5,5]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(p);o.start(t);o.stop(t+len)}
+  p.connect(g).connect(out);
+}
+function synth(kind,ac,out,t){
+  if(kind==='water'){noise(ac,out,t,.16,'bandpass',900,2200,.5,.8);noise(ac,out,t+.08,.6,'bandpass',2600,500,.45,.7,.04);bubbles(ac,out,t+.3,4,.08)}
+  if(kind==='hit')boom(ac,out,t,.5);
+  if(kind==='victory'){   // selbst versenkt: große Explosion, dann Fanfare in C-Dur
+    boom(ac,out,t,.5);noise(ac,out,t+.05,1.5,'lowpass',900,70,.4);
+    for(const [d,len,...n] of[[.55,.13,392],[.7,.13,392],[.85,.13,392],[1,.3,523.25,329.63],[1.32,.14,392,261.63],[1.48,1,659.25,523.25,392]])for(const f of n)brass(ac,out,t+d,len,f,.15);
+  }
+  if(kind==='sunk'){   // eigenes Schiff verloren
+boom(ac,out,t,.45);boom(ac,out,t+.38,.5);tone(ac,out,t+.7,1.3,'sawtooth',240,55,.14);tone(ac,out,t+.7,1.3,'sawtooth',246,53,.14);noise(ac,out,t+.9,1.3,'bandpass',900,250,.3,.8,.3);bubbles(ac,out,t+1.2,12,.1)}
+}
+function wake(){if(mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()?.catch?.(()=>{})}catch(e){}}
+function play(kind){if(mute)return;wake();if(ac)try{synth(kind,ac,ac.destination,ac.currentTime+.02)}catch(e){}}
+addEventListener('click',wake,true);   // iPhone: Ton erst nach einer Berührung erlaubt
+function drawMute(){document.body.classList.toggle('mute',mute);for(const b of document.querySelectorAll('.snd')){b.setAttribute('aria-pressed',!mute);b.title=mute?'Ton ist aus':'Ton ist an'}}
+for(const b of document.querySelectorAll('.snd'))b.onclick=()=>{mute=!mute;try{localStorage.setItem('schiffe-ton',mute?'aus':'an')}catch(e){}
+  if(mute){ac?.close();ac=null}else play('water');drawMute()};
+drawMute();
+
+function shoot(i){
+  const P=me(),F=foe();F.shots.push(i);P.fired++;
+  const s=F.ships.find(s=>s.includes(i)),dead=s&&sunk(s,F.shots);
+  F.inc.push([P.name,pos(i),s?dead?'versenkt':'Treffer':'Wasser']);S.missed=!s;play(dead?S.cpu&&S.cur?'sunk':'victory':s?'hit':'water');
+  return{s,dead};
+}
+
+// Der Computer kennt nur, was auch ein Mensch sähe: beschossene Felder, Treffer, versenkte Schiffe.
+function cpuAim(){
+  const F=foe(),aw=autoWater(F.ships,F.shots),free=i=>!F.shots.includes(i)&&!aw.has(i);
+  let o=[...Array(100).keys()].filter(free);
+  if(S.cpu==='hard'){
+    const h=F.ships.filter(s=>!sunk(s,F.shots)).map(s=>s.filter(c=>F.shots.includes(c))).find(h=>h.length);
+    if(h){
+      const row=c=>c/10|0,near=c=>[c-10,c+10,...(c%10?[c-1]:[]),...(c%10<9?[c+1]:[])].filter(x=>x>=0&&x<100);
+      let n=h.flatMap(near).filter(free);
+      if(h.length>1)n=n.filter(x=>row(h[0])===row(h[1])?row(x)===row(h[0]):x%10===h[0]%10);
+      if(n.length)o=n;
+    }
+  }
+  return o[Math.random()*o.length|0];
+}
+let timer;
+function drawCpu(){
+  const F=foe();$('cpuTarget').textContent='schießt auf deine Flotte';
+  $('cpuMsg').textContent=note||(S.missed?'Der Computer hat danebengeschossen.':'Der Computer zielt …');
+  board($('cpuBoard'),i=>{const s=F.ships.find(s=>s.includes(i)),x=F.shots.includes(i),n=i===fresh?' new':'';
+    return[(s?x?sunk(s,F.shots)?'sunk '+shape(s,i):'hit':'ship '+shape(s,i):x?'water':'')+n,'']},false);
+  $('cpuGo').disabled=!S.missed;$('cpuGo').textContent=S.missed?'Du bist dran':'Computer schießt …';
+  clearTimeout(timer);if(!S.missed)timer=setTimeout(cpuStep,!note?600:note.includes('versenkt')?2300:1300);
+}
+function cpuStep(){
+  if(S.screen!=='cpu'||S.missed)return;
+  if(!alive(S.tgt))return go('end');
+  const i=cpuAim(),{s,dead}=shoot(i);fresh=i;
+  note=`${pos(i)}: `+(dead?`${FLEET.find(f=>f[0]===s.length)[2]} versenkt!`:s?'Treffer!':'Wasser. Daneben!');
+  save();drawCpu();
+}
+
+function fire(){
+  const F=foe(),i=aim;if(i===null||F.shots.includes(i))return;
+  const {s,dead}=shoot(i);aim=null;fresh=i;
+  note=dead?`${pos(i)}: ${FLEET.find(f=>f[0]===s.length)[2]} versenkt! Du darfst noch mal.`:s?`${pos(i)}: Treffer! Du darfst noch mal.`:`${pos(i)}: Wasser. Leider daneben.`;
+  if(!alive(S.tgt)){
+    if(S.p.filter((_,k)=>alive(k)).length===1)return go('end');
+    pickTarget();fresh=-1;note=`${F.name} ist raus! Du darfst noch mal, jetzt auf ${foe().name}.`;
+  }
+  save();drawPlay();
+  // Daneben: nach 0,9 s wechselt das Bild, 0,6 s später schießt der Computer von selbst.
+  if(S.cpu&&S.missed){clearTimeout(timer);timer=setTimeout(()=>{if(S.screen==='play'&&S.missed)endTurn()},900)}
+}
+function endTurn(){me().inc=[];S.cur=nextAlive(S.cur);S.missed=false;pickTarget();pass()}
+
+const count=()=>+document.querySelector('[name=n]:checked').value;
+function drawStart(){const n=count();for(let k=0;k<4;k++)$('n'+k).parentElement.hidden=k>=n;$('modes').hidden=n<3;$('levels').hidden=n>1}
+for(const e of document.querySelectorAll('[name=n]'))e.onchange=drawStart;
+function fillStart(){S.names.forEach((v,k)=>$('n'+k).value=v);if(S.p.length)$('p'+(S.cpu?1:S.p.length)).checked=true;$(S.cpu==='hard'?'hard':'easy').checked=true;$(S.big?'big':'small').checked=true;$(S.random?'random':'circle').checked=true;drawStart()}
+$('begin').onclick=()=>{
+  S.names=[0,1,2,3].map(k=>$('n'+k).value.trim());const used=[PC];
+  S.p=S.names.slice(0,count()).map((v,k)=>{v=v||'Spieler '+(k+1);while(used.includes(v))v+=' '+(k+1);used.push(v);return newP(v)});
+  S.big=$('big').checked;S.random=$('random').checked&&S.p.length>2;
+  S.cpu=S.p.length>1?'':$('hard').checked?'hard':'easy';if(S.cpu)S.p.push(newP(PC));begin(0)};
+$('ready').onclick=()=>go(S.stage);
+$('turn').onclick=()=>{vert=!vert;note='';drawSetup()};
+$('rand').onclick=()=>{me().ships=randomFleet();note='';save();drawSetup()};
+$('clear').onclick=()=>{me().ships=[];sel=FLEET[0][0];note='';save();drawSetup()};
+$('tray').onclick=e=>{const b=e.target.closest('[data-l]');if(b){sel=+b.dataset.l;note='';drawSetup()}};
+$('setBoard').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,P=me(),k=P.ships.findIndex(s=>s.includes(i));note='';
+  if(k>=0){const s=P.ships.splice(k,1)[0];sel=s.length;if(s.length>1)vert=s[1]-s[0]===10;note='Schiff aufgenommen. Tippe auf die neue Stelle.'}
+  else if(P.ships.length<10){const c=span(i,sel,vert),b=blocked(P.ships);if(c.some(x=>b.has(x)))note='Hier passt es nicht: Abstand halten oder drehen.';else P.ships.push(c)}
+  save();drawSetup()};
+$('ok').onclick=()=>{if(me().ships.length<10)return;
+  if(S.cpu){S.p[1].ships=randomFleet();S.stage='play';S.cur=S.first;pickTarget();return pass()}
+  S.cur=(S.cur+1)%S.p.length;if(S.cur===S.first){S.stage='play';pickTarget()}pass()};
+$('playBoard').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const i=+b.dataset.i;quitArm=false;if(aim===i)return fire();aim=i;note='';fresh=-1;drawPlay()};
+$('cpuGo').onclick=()=>{if(S.missed)endTurn()};
+$('fire').onclick=()=>S.missed?endTurn():fire();
+$('quit').onclick=()=>{if(quitArm)return toStart();quitArm=true;drawPlay();setTimeout(()=>{quitArm=false;if(S.screen==='play')$('quit').textContent='Beenden'},3000)};
+$('again').onclick=()=>begin((S.first+1)%S.p.length);
+function toStart(){fillStart();go('start')}
+$('home').onclick=toStart;
+
+// Nach einem Neuladen immer zuerst der schwarze Bildschirm, nie direkt ein Spielfeld.
+function start(d){
+  try{d=d?.p?d:JSON.parse(localStorage.getItem(KEY))}catch(e){d=null}
+  if(d?.p){S=d;FLEET=fleetOf(S.big);sel=FLEET[0][0];fillStart();
+    if(S.screen==='play'&&S.missed)return endTurn();
+    if(!S.cpu&&(S.screen==='setup'||S.screen==='play'))S.screen='pass'}
+  show();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body></html>
